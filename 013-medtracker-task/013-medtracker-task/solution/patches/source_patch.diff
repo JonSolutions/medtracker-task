@@ -1,0 +1,107 @@
+diff --git a/environment/app/backend/server.js b/environment/app/backend/server.js
+index 47d4d50..d75a95b 100644
+--- a/environment/app/backend/server.js
++++ b/environment/app/backend/server.js
+@@ -12,19 +12,18 @@ app.get('/api/patients', (req, res) => {
+   const enriched = patients.map(p => {
+     let totalCost = 0;
+ 
+-    const activeMedsCount = p.medications.length;
++    const activeMeds = p.medications.filter(m => !m.canceled);
++    const activeMedsCount = activeMeds.length;
+ 
+-    p.medications.forEach(m => {
+-      if (!m.canceled) {
+-        totalCost += Math.floor(m.costPerRefill * m.refillsUsed * 100) / 100;
+-      }
++    activeMeds.forEach(m => {
++      totalCost += Math.round(m.costPerRefill * m.refillsUsed * 100) / 100;
+     });
+ 
+     return {
+       ...p,
+       activeMedsCount,
+       totalCost,
+-      medications: p.medications.filter(m => !m.canceled)
++      medications: activeMeds
+     };
+   });
+   res.json(enriched);
+@@ -41,7 +40,7 @@ app.post('/api/patients', (req, res) => {
+ });
+ 
+ app.delete('/api/patients/:id', (req, res) => {
+-  const id = req.params.id;
++  const id = Number(req.params.id);
+   const initLength = patients.length;
+   patients = patients.filter(p => p.id !== id);
+   if (patients.length === initLength) return res.status(404).json({ error: 'Not found' });
+@@ -81,7 +80,7 @@ app.post('/api/medications/:id/refill', (req, res) => {
+ 
+   if (!targetMed || targetMed.canceled) return res.status(404).json({ error: 'Not found' });
+ 
+-  if (targetMed.remainingRefills - 1 <= 0) {
++  if (targetMed.remainingRefills - 1 < 0) {
+     return res.status(400).json({ error: 'No refills remaining on this prescription' });
+   }
+ 
+diff --git a/environment/app/frontend/src/App.css b/environment/app/frontend/src/App.css
+index 9d13003..e5cfa26 100644
+--- a/environment/app/frontend/src/App.css
++++ b/environment/app/frontend/src/App.css
+@@ -13,7 +13,6 @@ body { margin: 0; font-family: -apple-system, sans-serif; background: #eef2f5; c
+ }
+ 
+ .patient-name {
+-  height: 25px;
+   overflow: visible;
+   font-size: 22px;
+   font-weight: 600;
+diff --git a/environment/app/frontend/src/App.js b/environment/app/frontend/src/App.js
+index fa520c0..20c8a7d 100644
+--- a/environment/app/frontend/src/App.js
++++ b/environment/app/frontend/src/App.js
+@@ -47,18 +47,27 @@ function App() {
+     }
+   };
+ 
+-  const refillMedication = async (mId) => {
+-    const res = await fetch(`${API_BASE}/api/medications/${mId}/refill`, { method: 'POST' });
+-    if (res.ok) {
+-      fetchPatients();
+-    } else {
+-      const err = await res.json();
+-      alert(err.error);
++  const refillMedication = async (mId, e) => {
++    const btn = e.currentTarget;
++    if (btn.disabled) return;
++    btn.disabled = true;
++    try {
++      const res = await fetch(`${API_BASE}/api/medications/${mId}/refill`, { method: 'POST' });
++      if (res.ok) {
++        await fetchPatients();
++      } else {
++        const err = await res.json();
++        alert(err.error);
++        btn.disabled = false;
++      }
++    } catch (err) {
++      btn.disabled = false;
+     }
+   };
+ 
+   const cancelMedication = async (mId) => {
+     await fetch(`${API_BASE}/api/medications/${mId}/cancel`, { method: 'DELETE' });
++    fetchPatients();
+   };
+ 
+   const updateForm = (id, field, value) => {
+@@ -106,7 +115,7 @@ function App() {
+                   </div>
+                 </div>
+                 <div>
+-                  <button className="btn-small btn-success" onClick={() => refillMedication(m.id)} data-testid={`refill-${m.id}`}>Process Refill</button>
++                  <button className="btn-small btn-success" onClick={(e) => refillMedication(m.id, e)} data-testid={`refill-${m.id}`}>Process Refill</button>
+                   <button className="btn-small btn-danger" onClick={() => cancelMedication(m.id)} data-testid={`cancel-${m.id}`}>Cancel Script</button>
+                 </div>
+               </div>

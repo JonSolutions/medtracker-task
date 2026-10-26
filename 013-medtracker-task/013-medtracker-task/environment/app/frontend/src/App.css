@@ -1,0 +1,42 @@
+body { margin: 0; font-family: -apple-system, sans-serif; background: #eef2f5; color: #333; }
+.container { max-width: 900px; margin: 40px auto; padding: 20px; }
+
+.header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eaeaea; padding-bottom: 20px; margin-bottom: 25px; }
+
+.patient-card {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  margin-bottom: 25px;
+}
+
+.patient-name {
+  height: 25px;
+  overflow: visible;
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+  max-width: 350px;
+}
+
+.stats-label {
+  display: block;
+  font-size: 14px;
+  color: #666;
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+.med-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; background: #f9fbfd; border: 1px solid #e2e8f0; margin-bottom: 8px; border-radius: 6px; }
+
+input { padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; margin-right: 10px; }
+button { background: #3182ce; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 500; }
+button:hover { background: #2b6cb0; }
+button:disabled { background: #a0aec0; cursor: not-allowed; }
+.btn-small { padding: 6px 12px; font-size: 13px; margin-left: 10px; }
+.btn-danger { background: #e53e3e; }
+.btn-danger:hover { background: #c53030; }
+.btn-success { background: #38a169; }
+.btn-success:hover { background: #2f855a; }

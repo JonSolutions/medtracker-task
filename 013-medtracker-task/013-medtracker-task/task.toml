@@ -1,0 +1,35 @@
+schema_version = "1.1"
+
+[task]
+name = "medtracker/refill-logic-defects"
+description = "A provider-facing medication tracker where prescription refills, billing totals, and patient records don't consistently reflect the actions taken on them. Fixing it requires tracing a mix of numeric, state-management, and layout issues across the Express backend and React frontend."
+authors = [{ name = "Priya Nakamura" }]
+keywords = ["react", "express", "medical", "full-stack", "boundary", "layout", "race-condition"]
+
+[metadata]
+category = "bug-fix"
+task_family = "full-stack-defect-bundle"
+source_repo = "medtracker"
+base_commit = "e52f83e9c73044a57c96edd84991c1d387b8399e"
+fail_to_pass_count = 7
+pass_to_pass_count = 1
+skipped_meta_files = []
+
+[verifier]
+timeout_sec = 600.0
+user = "root"
+
+[agent]
+timeout_sec = 1800.0
+user = "root"
+
+[solution]
+
+[solution.env]
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+allow_internet = true
